@@ -6,17 +6,18 @@ Skipped when ANTHROPIC_API_KEY is the placeholder value or not set.
 from __future__ import annotations
 
 import os
+
 import pytest
+
+from agentic_erp.agents.inventory_agent import InventoryAgent
+from agentic_erp.agents.order_agent import OrderProcessingAgent
+from agentic_erp.patterns.multi_agent import MultiAgentOrchestrator
 
 _key = os.getenv("ANTHROPIC_API_KEY", "")
 pytestmark = pytest.mark.skipif(
     not _key or _key.startswith("sk-test"),
     reason="Real ANTHROPIC_API_KEY not configured",
 )
-
-from agentic_erp.agents.order_agent import OrderProcessingAgent
-from agentic_erp.agents.inventory_agent import InventoryAgent
-from agentic_erp.patterns.multi_agent import MultiAgentOrchestrator
 
 
 def test_order_agent_live():

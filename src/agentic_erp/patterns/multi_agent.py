@@ -6,8 +6,8 @@ agents (order, inventory). Each specialist runs its own agentic loop independent
 
 from __future__ import annotations
 
-from agentic_erp.agents.order_agent import OrderProcessingAgent
 from agentic_erp.agents.inventory_agent import InventoryAgent
+from agentic_erp.agents.order_agent import OrderProcessingAgent
 
 
 class MultiAgentOrchestrator:
@@ -26,8 +26,12 @@ class MultiAgentOrchestrator:
         results: dict[str, str] = {}
 
         words = set(task_lower.split())
-        needs_order = bool(words & {"order", "orders", "shipment", "delivery", "customer", "customers"})
-        needs_inventory = any(kw in task_lower for kw in ("inventory", "stock", "replenish", "reorder", "purchase"))
+        needs_order = bool(
+            words & {"order", "orders", "shipment", "delivery", "customer", "customers"}
+        )
+        needs_inventory = any(
+            kw in task_lower for kw in ("inventory", "stock", "replenish", "reorder", "purchase")
+        )
 
         if not needs_order and not needs_inventory:
             needs_order = True

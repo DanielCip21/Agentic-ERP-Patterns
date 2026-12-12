@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from urllib.request import Request, urlopen
 from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 
 class CoolifyConnector:
@@ -65,11 +65,13 @@ class CoolifyConnector:
             return projects
         summary: dict[str, Any] = {"projects": [], "total": len(projects)}
         for p in projects:
-            summary["projects"].append({
-                "name": p.get("name"),
-                "id": p.get("id"),
-                "status": p.get("status", "unknown"),
-            })
+            summary["projects"].append(
+                {
+                    "name": p.get("name"),
+                    "id": p.get("id"),
+                    "status": p.get("status", "unknown"),
+                }
+            )
         return summary
 
 

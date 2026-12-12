@@ -6,16 +6,14 @@ import asyncio
 import json
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import pytest
-
+from agentic_erp.connectors.d365 import D365Connector
 from agentic_erp.patterns.async_orchestrator import AsyncMultiAgentOrchestrator
 from agentic_erp.patterns.teams_approval import TeamsApprovalCallback
-from agentic_erp.connectors.d365 import D365Connector
-
 
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _async_text_response(text: str):
     block = MagicMock()
@@ -31,6 +29,7 @@ def _async_text_response(text: str):
 # AsyncMultiAgentOrchestrator
 # ---------------------------------------------------------------------------
 
+
 class TestAsyncMultiAgentOrchestrator:
     def _make_async_client(self, text: str):
         client = MagicMock()
@@ -41,9 +40,7 @@ class TestAsyncMultiAgentOrchestrator:
     def test_routes_order_task(self):
         client = self._make_async_client("Order processed.")
         orch = AsyncMultiAgentOrchestrator(client=client)
-        results = asyncio.get_event_loop().run_until_complete(
-            orch.run("Process order ORD-001")
-        )
+        results = asyncio.get_event_loop().run_until_complete(orch.run("Process order ORD-001"))
         assert "order_agent" in results
         assert "inventory_agent" not in results
 
@@ -59,18 +56,14 @@ class TestAsyncMultiAgentOrchestrator:
     def test_routes_ambiguous_task_to_both(self):
         client = self._make_async_client("Done.")
         orch = AsyncMultiAgentOrchestrator(client=client)
-        results = asyncio.get_event_loop().run_until_complete(
-            orch.run("Run daily ERP summary")
-        )
+        results = asyncio.get_event_loop().run_until_complete(orch.run("Run daily ERP summary"))
         assert "order_agent" in results
         assert "inventory_agent" in results
 
     def test_returns_string_results(self):
         client = self._make_async_client("All good.")
         orch = AsyncMultiAgentOrchestrator(client=client)
-        results = asyncio.get_event_loop().run_until_complete(
-            orch.run("Check everything")
-        )
+        results = asyncio.get_event_loop().run_until_complete(orch.run("Check everything"))
         for v in results.values():
             assert isinstance(v, str)
 
@@ -79,8 +72,11 @@ class TestAsyncMultiAgentOrchestrator:
 # TeamsApprovalCallback
 # ---------------------------------------------------------------------------
 
+
 class TestTeamsApprovalCallback:
-    def _make_callback(self, webhook_url="http://teams.example/webhook", response_url="http://pa.example/response"):
+    def _make_callback(
+        self, webhook_url="http://teams.example/webhook", response_url="http://pa.example/response"
+    ):
         return TeamsApprovalCallback(
             webhook_url=webhook_url,
             response_url=response_url,
@@ -165,6 +161,7 @@ class TestTeamsApprovalCallback:
 # D365Connector
 # ---------------------------------------------------------------------------
 
+
 class TestD365Connector:
     def _make_connector(self):
         return D365Connector(
@@ -193,38 +190,50 @@ class TestD365Connector:
     def test_get_record(self):
         conn = self._make_connector()
         order_data = {"salesorderid": "ORD-001", "name": "Test Order"}
-        with patch("urllib.request.urlopen", side_effect=[
-            self._mock_token_response(),
-            self._mock_api_response(order_data),
-        ]):
+        with patch(
+            "urllib.request.urlopen",
+            side_effect=[
+                self._mock_token_response(),
+                self._mock_api_response(order_data),
+            ],
+        ):
             result = conn.get_record("salesorders", "ORD-001")
         assert result["salesorderid"] == "ORD-001"
 
     def test_list_records(self):
         conn = self._make_connector()
-        with patch("urllib.request.urlopen", side_effect=[
-            self._mock_token_response(),
-            self._mock_api_response({"value": [{"sku": "SKU-A"}]}),
-        ]):
+        with patch(
+            "urllib.request.urlopen",
+            side_effect=[
+                self._mock_token_response(),
+                self._mock_api_response({"value": [{"sku": "SKU-A"}]}),
+            ],
+        ):
             result = conn.list_records("products", filter_="productnumber eq 'SKU-A'")
         assert result[0]["sku"] == "SKU-A"
 
     def test_create_record(self):
         conn = self._make_connector()
-        with patch("urllib.request.urlopen", side_effect=[
-            self._mock_token_response(),
-            self._mock_api_response({"po_id": "PO-9999"}),
-        ]):
+        with patch(
+            "urllib.request.urlopen",
+            side_effect=[
+                self._mock_token_response(),
+                self._mock_api_response({"po_id": "PO-9999"}),
+            ],
+        ):
             result = conn.create_record("purchaseorders", {"sku": "SKU-B", "quantity": 50})
         assert result["po_id"] == "PO-9999"
 
     def test_token_is_cached(self):
         conn = self._make_connector()
-        with patch("urllib.request.urlopen", side_effect=[
-            self._mock_token_response(),
-            self._mock_api_response({"id": "A"}),
-            self._mock_api_response({"id": "B"}),
-        ]) as mock_open:
+        with patch(
+            "urllib.request.urlopen",
+            side_effect=[
+                self._mock_token_response(),
+                self._mock_api_response({"id": "A"}),
+                self._mock_api_response({"id": "B"}),
+            ],
+        ) as mock_open:
             conn.get_record("salesorders", "A")
             conn.get_record("salesorders", "B")
             # Token fetched once, then reused — total calls: 1 token + 2 API = 3
@@ -232,9 +241,12 @@ class TestD365Connector:
 
     def test_convenience_get_order(self):
         conn = self._make_connector()
-        with patch("urllib.request.urlopen", side_effect=[
-            self._mock_token_response(),
-            self._mock_api_response({"salesorderid": "ORD-002"}),
-        ]):
+        with patch(
+            "urllib.request.urlopen",
+            side_effect=[
+                self._mock_token_response(),
+                self._mock_api_response({"salesorderid": "ORD-002"}),
+            ],
+        ):
             result = conn.get_order("ORD-002")
         assert result["salesorderid"] == "ORD-002"

@@ -4,24 +4,67 @@ from __future__ import annotations
 
 import random
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
-
 
 # ---------------------------------------------------------------------------
 # Fraud Detection
 # ---------------------------------------------------------------------------
 
 _TRANSACTIONS: dict[str, dict] = {
-    "TX-1001": {"id": "TX-1001", "account_id": "ACC-01", "amount": 2500.00, "currency": "USD", "counterparty": "Vendor A", "timestamp": "2026-06-10T09:15:00Z", "flagged": False},
-    "TX-1002": {"id": "TX-1002", "account_id": "ACC-01", "amount": 89000.00, "currency": "USD", "counterparty": "Unknown Entity", "timestamp": "2026-06-11T02:47:00Z", "flagged": False},
-    "TX-1003": {"id": "TX-1003", "account_id": "ACC-02", "amount": 450.00, "currency": "EUR", "counterparty": "Vendor B", "timestamp": "2026-06-12T14:00:00Z", "flagged": False},
-    "TX-1004": {"id": "TX-1004", "account_id": "ACC-02", "amount": 150000.00, "currency": "USD", "counterparty": "Offshore LLC", "timestamp": "2026-06-13T00:05:00Z", "flagged": False},
+    "TX-1001": {
+        "id": "TX-1001",
+        "account_id": "ACC-01",
+        "amount": 2500.00,
+        "currency": "USD",
+        "counterparty": "Vendor A",
+        "timestamp": "2026-06-10T09:15:00Z",
+        "flagged": False,
+    },
+    "TX-1002": {
+        "id": "TX-1002",
+        "account_id": "ACC-01",
+        "amount": 89000.00,
+        "currency": "USD",
+        "counterparty": "Unknown Entity",
+        "timestamp": "2026-06-11T02:47:00Z",
+        "flagged": False,
+    },
+    "TX-1003": {
+        "id": "TX-1003",
+        "account_id": "ACC-02",
+        "amount": 450.00,
+        "currency": "EUR",
+        "counterparty": "Vendor B",
+        "timestamp": "2026-06-12T14:00:00Z",
+        "flagged": False,
+    },
+    "TX-1004": {
+        "id": "TX-1004",
+        "account_id": "ACC-02",
+        "amount": 150000.00,
+        "currency": "USD",
+        "counterparty": "Offshore LLC",
+        "timestamp": "2026-06-13T00:05:00Z",
+        "flagged": False,
+    },
 }
 
 _ACCOUNT_RISK: dict[str, dict] = {
-    "ACC-01": {"account_id": "ACC-01", "owner": "Global Gaming International", "risk_score": 42, "avg_tx_amount": 5000, "jurisdictions": ["US", "EU", "SG"]},
-    "ACC-02": {"account_id": "ACC-02", "owner": "Global Gaming Asia", "risk_score": 71, "avg_tx_amount": 3200, "jurisdictions": ["SG", "JP", "AU"]},
+    "ACC-01": {
+        "account_id": "ACC-01",
+        "owner": "Global Gaming International",
+        "risk_score": 42,
+        "avg_tx_amount": 5000,
+        "jurisdictions": ["US", "EU", "SG"],
+    },
+    "ACC-02": {
+        "account_id": "ACC-02",
+        "owner": "Global Gaming Asia",
+        "risk_score": 71,
+        "avg_tx_amount": 3200,
+        "jurisdictions": ["SG", "JP", "AU"],
+    },
 }
 
 _ANOMALY_RULES = [
@@ -67,7 +110,14 @@ def get_account_risk_profile(account_id: str) -> dict[str, Any]:
     profile = _ACCOUNT_RISK.get(account_id)
     if not profile:
         return {"error": f"Account {account_id} not found"}
-    return {**profile, "risk_level": "HIGH" if profile["risk_score"] >= 70 else "MEDIUM" if profile["risk_score"] >= 40 else "LOW"}
+    return {
+        **profile,
+        "risk_level": "HIGH"
+        if profile["risk_score"] >= 70
+        else "MEDIUM"
+        if profile["risk_score"] >= 40
+        else "LOW",
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -79,7 +129,9 @@ _CRYPTO_PAYMENTS: dict[str, dict] = {}
 _EXCHANGE_RATES = {"USDT": 1.0, "ETH": 0.000285, "XRP": 1.82}  # units per USD
 
 
-def initiate_crypto_payment(vendor_id: str, amount_usd: float, currency: str = "USDT") -> dict[str, Any]:
+def initiate_crypto_payment(
+    vendor_id: str, amount_usd: float, currency: str = "USDT"
+) -> dict[str, Any]:
     if currency not in _EXCHANGE_RATES:
         return {"error": f"Unsupported currency '{currency}'. Supported: {list(_EXCHANGE_RATES)}"}
     payment_id = f"CP-{uuid.uuid4().hex[:8].upper()}"
@@ -124,11 +176,41 @@ def confirm_payment_settlement(payment_id: str) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 _JURISDICTION_RULES: dict[str, dict] = {
-    "US": {"vat_rate": 0.0, "withholding_tax": 0.30, "filing_deadline": "Q1 Apr 15, Q2 Jun 15, Q3 Sep 15, Q4 Jan 15", "crypto_reporting": True, "aml_threshold_usd": 10000},
-    "EU": {"vat_rate": 0.20, "withholding_tax": 0.15, "filing_deadline": "Monthly VAT returns", "crypto_reporting": True, "aml_threshold_usd": 10000},
-    "SG": {"vat_rate": 0.09, "withholding_tax": 0.10, "filing_deadline": "Quarterly GST returns", "crypto_reporting": True, "aml_threshold_usd": 20000},
-    "JP": {"vat_rate": 0.10, "withholding_tax": 0.20, "filing_deadline": "Annual corporate tax Mar 31", "crypto_reporting": True, "aml_threshold_usd": 15000},
-    "AU": {"vat_rate": 0.10, "withholding_tax": 0.10, "filing_deadline": "Quarterly BAS", "crypto_reporting": True, "aml_threshold_usd": 10000},
+    "US": {
+        "vat_rate": 0.0,
+        "withholding_tax": 0.30,
+        "filing_deadline": "Q1 Apr 15, Q2 Jun 15, Q3 Sep 15, Q4 Jan 15",
+        "crypto_reporting": True,
+        "aml_threshold_usd": 10000,
+    },
+    "EU": {
+        "vat_rate": 0.20,
+        "withholding_tax": 0.15,
+        "filing_deadline": "Monthly VAT returns",
+        "crypto_reporting": True,
+        "aml_threshold_usd": 10000,
+    },
+    "SG": {
+        "vat_rate": 0.09,
+        "withholding_tax": 0.10,
+        "filing_deadline": "Quarterly GST returns",
+        "crypto_reporting": True,
+        "aml_threshold_usd": 20000,
+    },
+    "JP": {
+        "vat_rate": 0.10,
+        "withholding_tax": 0.20,
+        "filing_deadline": "Annual corporate tax Mar 31",
+        "crypto_reporting": True,
+        "aml_threshold_usd": 15000,
+    },
+    "AU": {
+        "vat_rate": 0.10,
+        "withholding_tax": 0.10,
+        "filing_deadline": "Quarterly BAS",
+        "crypto_reporting": True,
+        "aml_threshold_usd": 10000,
+    },
 }
 
 
@@ -148,10 +230,17 @@ def check_transaction_compliance(tx_id: str, jurisdiction: str) -> dict[str, Any
         return {"error": f"Jurisdiction '{jurisdiction}' not configured"}
     issues = []
     if tx["amount"] >= rules["aml_threshold_usd"]:
-        issues.append(f"Amount ${tx['amount']:,.2f} meets AML reporting threshold (${rules['aml_threshold_usd']:,})")
+        issues.append(
+            f"Amount ${tx['amount']:,.2f} meets AML reporting threshold (${rules['aml_threshold_usd']:,})"
+        )
     if rules["crypto_reporting"] and tx["currency"] not in ("USD", "EUR"):
         issues.append(f"Crypto currency {tx['currency']} requires regulatory disclosure")
-    return {"tx_id": tx_id, "jurisdiction": jurisdiction.upper(), "compliant": len(issues) == 0, "issues": issues}
+    return {
+        "tx_id": tx_id,
+        "jurisdiction": jurisdiction.upper(),
+        "compliant": len(issues) == 0,
+        "issues": issues,
+    }
 
 
 def generate_compliance_report(period: str, jurisdictions: list[str]) -> dict[str, Any]:
@@ -159,16 +248,22 @@ def generate_compliance_report(period: str, jurisdictions: list[str]) -> dict[st
     for j in jurisdictions:
         rules = _JURISDICTION_RULES.get(j.upper(), {})
         total = sum(tx["amount"] for tx in _TRANSACTIONS.values() if tx["amount"] > 0)
-        rows.append({
-            "jurisdiction": j.upper(),
-            "period": period,
-            "total_transactions": len(_TRANSACTIONS),
-            "total_value_usd": round(total, 2),
-            "estimated_vat": round(total * rules.get("vat_rate", 0), 2),
-            "estimated_withholding": round(total * rules.get("withholding_tax", 0), 2),
-            "filing_deadline": rules.get("filing_deadline", "N/A"),
-        })
-    return {"report_id": f"CR-{uuid.uuid4().hex[:6].upper()}", "generated_at": datetime.utcnow().isoformat(), "jurisdictions": rows}
+        rows.append(
+            {
+                "jurisdiction": j.upper(),
+                "period": period,
+                "total_transactions": len(_TRANSACTIONS),
+                "total_value_usd": round(total, 2),
+                "estimated_vat": round(total * rules.get("vat_rate", 0), 2),
+                "estimated_withholding": round(total * rules.get("withholding_tax", 0), 2),
+                "filing_deadline": rules.get("filing_deadline", "N/A"),
+            }
+        )
+    return {
+        "report_id": f"CR-{uuid.uuid4().hex[:6].upper()}",
+        "generated_at": datetime.utcnow().isoformat(),
+        "jurisdictions": rows,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -183,7 +278,12 @@ _ACCOUNT_BALANCES: dict[str, dict] = {
 }
 
 _FX_RATES_TO_USD: dict[str, float] = {
-    "USD": 1.0, "EUR": 1.085, "SGD": 0.74, "JPY": 0.0065, "XRP": 0.55, "USDT": 1.0,
+    "USD": 1.0,
+    "EUR": 1.085,
+    "SGD": 0.74,
+    "JPY": 0.0065,
+    "XRP": 0.55,
+    "USDT": 1.0,
 }
 
 
@@ -193,7 +293,11 @@ def get_account_balances(currency: str | None = None) -> dict[str, Any]:
         if not bal:
             return {"error": f"No account for currency '{currency}'"}
         rate = _FX_RATES_TO_USD.get(currency.upper(), 1.0)
-        return {"currency": currency.upper(), **bal, "usd_equivalent": round(bal["balance"] * rate, 2)}
+        return {
+            "currency": currency.upper(),
+            **bal,
+            "usd_equivalent": round(bal["balance"] * rate, 2),
+        }
     result = {}
     for cur, bal in _ACCOUNT_BALANCES.items():
         rate = _FX_RATES_TO_USD.get(cur, 1.0)
@@ -220,7 +324,6 @@ def forecast_cash_flow(horizon_days: int = 90, scenario: str = "base") -> dict[s
     m = multipliers.get(scenario.lower(), 1.0)
     monthly_inflow = 2_100_000 * m
     monthly_outflow = 1_750_000
-    net_monthly = monthly_inflow - monthly_outflow
     periods = []
     cumulative = 0.0
     for i in range(1, (horizon_days // 30) + 1):
@@ -228,11 +331,23 @@ def forecast_cash_flow(horizon_days: int = 90, scenario: str = "base") -> dict[s
         outflow = round(monthly_outflow * (1 + random.uniform(-0.03, 0.03)), 2)
         net = round(inflow - outflow, 2)
         cumulative += net
-        periods.append({"month": i, "inflow_usd": inflow, "outflow_usd": outflow, "net_usd": net, "cumulative_usd": round(cumulative, 2)})
+        periods.append(
+            {
+                "month": i,
+                "inflow_usd": inflow,
+                "outflow_usd": outflow,
+                "net_usd": net,
+                "cumulative_usd": round(cumulative, 2),
+            }
+        )
     return {
         "scenario": scenario,
         "horizon_days": horizon_days,
         "fx_risk_note": "EUR/USD and JPY/USD positions carry 5-8% volatility exposure",
         "periods": periods,
-        "summary": {"total_inflow": round(sum(p["inflow_usd"] for p in periods), 2), "total_outflow": round(sum(p["outflow_usd"] for p in periods), 2), "net_cashflow": round(cumulative, 2)},
+        "summary": {
+            "total_inflow": round(sum(p["inflow_usd"] for p in periods), 2),
+            "total_outflow": round(sum(p["outflow_usd"] for p in periods), 2),
+            "net_cashflow": round(cumulative, 2),
+        },
     }

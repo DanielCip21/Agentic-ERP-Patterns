@@ -10,14 +10,15 @@ dedicated integration environment — not in a shared channel.
 from __future__ import annotations
 
 import os
+
 import pytest
+
+from agentic_erp.patterns.teams_approval import TeamsApprovalCallback
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("TEAMS_WEBHOOK_URL"),
     reason="Teams secrets not configured",
 )
-
-from agentic_erp.patterns.teams_approval import TeamsApprovalCallback
 
 
 @pytest.fixture(scope="module")

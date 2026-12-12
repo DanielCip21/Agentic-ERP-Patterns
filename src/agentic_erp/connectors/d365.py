@@ -21,9 +21,9 @@ from __future__ import annotations
 import json
 import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
-import urllib.error
 from typing import Any
 
 
@@ -52,7 +52,9 @@ class D365Connector:
     # Public CRUD helpers
     # ------------------------------------------------------------------
 
-    def get_record(self, entity: str, record_id: str, select: list[str] | None = None) -> dict[str, Any]:
+    def get_record(
+        self, entity: str, record_id: str, select: list[str] | None = None
+    ) -> dict[str, Any]:
         """GET /api/data/v{ver}/{entity}({record_id})"""
         params = f"?$select={','.join(select)}" if select else ""
         return self._request("GET", f"{entity}({record_id}){params}")
@@ -104,7 +106,9 @@ class D365Connector:
         return records[0] if records else {"error": f"SKU {sku} not found"}
 
     def create_purchase_order(self, sku: str, quantity: int, supplier: str = "") -> dict[str, Any]:
-        return self.create_record("purchaseorders", {"sku": sku, "quantity": quantity, "supplier": supplier})
+        return self.create_record(
+            "purchaseorders", {"sku": sku, "quantity": quantity, "supplier": supplier}
+        )
 
     # ------------------------------------------------------------------
     # Auth & HTTP
@@ -115,12 +119,14 @@ class D365Connector:
             return self._access_token
 
         url = self._TOKEN_URL.format(tenant_id=self._tenant_id)
-        body = urllib.parse.urlencode({
-            "grant_type": "client_credentials",
-            "client_id": self._client_id,
-            "client_secret": self._client_secret,
-            "scope": f"{self._env_url}/.default",
-        }).encode()
+        body = urllib.parse.urlencode(
+            {
+                "grant_type": "client_credentials",
+                "client_id": self._client_id,
+                "client_secret": self._client_secret,
+                "scope": f"{self._env_url}/.default",
+            }
+        ).encode()
 
         req = urllib.request.Request(url, data=body, method="POST")
         with urllib.request.urlopen(req, timeout=15) as resp:

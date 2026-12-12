@@ -26,7 +26,10 @@ _TOOLS = [
             "type": "object",
             "properties": {
                 "game_id": {"type": "string", "description": "Game ID (e.g. GAME-01)"},
-                "period": {"type": "string", "description": "Reporting period (e.g. '2026-Q1', '2026-Q2')"},
+                "period": {
+                    "type": "string",
+                    "description": "Reporting period (e.g. '2026-Q1', '2026-Q2')",
+                },
             },
             "required": ["game_id", "period"],
         },
@@ -38,7 +41,11 @@ _TOOLS = [
             "type": "object",
             "properties": {
                 "game_id": {"type": "string"},
-                "horizon_months": {"type": "integer", "description": "Number of months to forecast", "default": 12},
+                "horizon_months": {
+                    "type": "integer",
+                    "description": "Number of months to forecast",
+                    "default": 12,
+                },
             },
             "required": ["game_id"],
         },

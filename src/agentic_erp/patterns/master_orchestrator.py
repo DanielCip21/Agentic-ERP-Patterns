@@ -10,12 +10,12 @@ Routing is keyword-based and falls back to running all agents for ambiguous task
 
 from __future__ import annotations
 
-from agentic_erp.agents.order_agent import OrderProcessingAgent
-from agentic_erp.agents.inventory_agent import InventoryAgent
 from agentic_erp.agents.crm_agent import CRMAgent
-from agentic_erp.connectors.n8n import N8NConnector, WEBHOOK_PATHS
-from agentic_erp.connectors.uptime_kuma import UptimeKumaConnector
+from agentic_erp.agents.inventory_agent import InventoryAgent
+from agentic_erp.agents.order_agent import OrderProcessingAgent
 from agentic_erp.connectors.coolify import CoolifyConnector
+from agentic_erp.connectors.n8n import WEBHOOK_PATHS, N8NConnector
+from agentic_erp.connectors.uptime_kuma import UptimeKumaConnector
 
 
 class MasterERPCRMOrchestrator:
@@ -81,7 +81,9 @@ class MasterERPCRMOrchestrator:
         """Trigger an n8n automation workflow by its logical key."""
         path = WEBHOOK_PATHS.get(workflow_key)
         if not path:
-            return {"error": f"Unknown workflow key '{workflow_key}'. Available: {list(WEBHOOK_PATHS.keys())}"}
+            return {
+                "error": f"Unknown workflow key '{workflow_key}'. Available: {list(WEBHOOK_PATHS.keys())}"
+            }
         return self._n8n.trigger_webhook_workflow(path, payload)
 
     def infrastructure_health(self) -> dict[str, object]:
@@ -99,9 +101,28 @@ class MasterERPCRMOrchestrator:
         t = task.lower()
         words = set(t.split())
         return {
-            "order": bool(words & {"order", "orders", "shipment", "delivery", "invoice", "payment"}),
-            "inventory": any(kw in t for kw in ("inventory", "stock", "replenish", "reorder", "purchase")),
-            "crm": any(kw in t for kw in ("lead", "leads", "contact", "account", "opportunity", "pipeline", "customer", "churn", "sales")),
-            "infrastructure": any(kw in t for kw in ("health", "monitor", "deploy", "uptime", "service", "infra")),
+            "order": bool(
+                words & {"order", "orders", "shipment", "delivery", "invoice", "payment"}
+            ),
+            "inventory": any(
+                kw in t for kw in ("inventory", "stock", "replenish", "reorder", "purchase")
+            ),
+            "crm": any(
+                kw in t
+                for kw in (
+                    "lead",
+                    "leads",
+                    "contact",
+                    "account",
+                    "opportunity",
+                    "pipeline",
+                    "customer",
+                    "churn",
+                    "sales",
+                )
+            ),
+            "infrastructure": any(
+                kw in t for kw in ("health", "monitor", "deploy", "uptime", "service", "infra")
+            ),
             "all": any(kw in t for kw in ("reconciliation", "daily", "all", "full", "everything")),
         }

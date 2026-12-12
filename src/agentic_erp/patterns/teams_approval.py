@@ -19,8 +19,8 @@ from __future__ import annotations
 
 import json
 import time
-import urllib.request
 import urllib.error
+import urllib.request
 from typing import Any
 
 
@@ -76,7 +76,12 @@ class TeamsApprovalCallback:
                         "type": "AdaptiveCard",
                         "version": "1.4",
                         "body": [
-                            {"type": "TextBlock", "text": "ERP Action Approval Required", "weight": "Bolder", "size": "Medium"},
+                            {
+                                "type": "TextBlock",
+                                "text": "ERP Action Approval Required",
+                                "weight": "Bolder",
+                                "size": "Medium",
+                            },
                             {"type": "TextBlock", "text": f"Tool: **{tool_name}**", "wrap": True},
                             {"type": "FactSet", "facts": facts},
                         ],

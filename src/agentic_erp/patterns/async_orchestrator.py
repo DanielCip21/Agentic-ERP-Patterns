@@ -7,21 +7,41 @@ time proportionally to the number of agents dispatched.
 from __future__ import annotations
 
 import asyncio
-
-import anthropic
+from typing import Any
 
 from agentic_erp.agents.async_base import AsyncBaseERPAgent
 from agentic_erp.tools import erp_tools
 
-import json
-from typing import Any
-
 
 class AsyncOrderAgent(AsyncBaseERPAgent):
     _TOOLS = [
-        {"name": "get_order", "description": "Retrieve order details.", "input_schema": {"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]}},
-        {"name": "update_order_status", "description": "Update order status.", "input_schema": {"type": "object", "properties": {"order_id": {"type": "string"}, "status": {"type": "string"}}, "required": ["order_id", "status"]}},
-        {"name": "check_inventory", "description": "Check inventory for a SKU.", "input_schema": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}},
+        {
+            "name": "get_order",
+            "description": "Retrieve order details.",
+            "input_schema": {
+                "type": "object",
+                "properties": {"order_id": {"type": "string"}},
+                "required": ["order_id"],
+            },
+        },
+        {
+            "name": "update_order_status",
+            "description": "Update order status.",
+            "input_schema": {
+                "type": "object",
+                "properties": {"order_id": {"type": "string"}, "status": {"type": "string"}},
+                "required": ["order_id", "status"],
+            },
+        },
+        {
+            "name": "check_inventory",
+            "description": "Check inventory for a SKU.",
+            "input_schema": {
+                "type": "object",
+                "properties": {"sku": {"type": "string"}},
+                "required": ["sku"],
+            },
+        },
     ]
     _SYSTEM = "You are an async ERP Order Agent. Manage order lifecycle efficiently."
 
@@ -42,9 +62,33 @@ class AsyncOrderAgent(AsyncBaseERPAgent):
 
 class AsyncInventoryAgent(AsyncBaseERPAgent):
     _TOOLS = [
-        {"name": "list_low_stock_items", "description": "List items below reorder point.", "input_schema": {"type": "object", "properties": {}}},
-        {"name": "check_inventory", "description": "Check inventory for a SKU.", "input_schema": {"type": "object", "properties": {"sku": {"type": "string"}}, "required": ["sku"]}},
-        {"name": "create_purchase_order", "description": "Create a replenishment PO.", "input_schema": {"type": "object", "properties": {"sku": {"type": "string"}, "quantity": {"type": "integer"}, "supplier": {"type": "string"}}, "required": ["sku", "quantity"]}},
+        {
+            "name": "list_low_stock_items",
+            "description": "List items below reorder point.",
+            "input_schema": {"type": "object", "properties": {}},
+        },
+        {
+            "name": "check_inventory",
+            "description": "Check inventory for a SKU.",
+            "input_schema": {
+                "type": "object",
+                "properties": {"sku": {"type": "string"}},
+                "required": ["sku"],
+            },
+        },
+        {
+            "name": "create_purchase_order",
+            "description": "Create a replenishment PO.",
+            "input_schema": {
+                "type": "object",
+                "properties": {
+                    "sku": {"type": "string"},
+                    "quantity": {"type": "integer"},
+                    "supplier": {"type": "string"},
+                },
+                "required": ["sku", "quantity"],
+            },
+        },
     ]
     _SYSTEM = "You are an async ERP Inventory Agent. Monitor stock and trigger replenishment."
 
@@ -75,7 +119,9 @@ class AsyncMultiAgentOrchestrator:
         task_lower = task.lower()
         words = set(task_lower.split())
         needs_order = bool(words & {"order", "orders", "shipment", "delivery", "customer"})
-        needs_inventory = any(kw in task_lower for kw in ("inventory", "stock", "replenish", "reorder", "purchase"))
+        needs_inventory = any(
+            kw in task_lower for kw in ("inventory", "stock", "replenish", "reorder", "purchase")
+        )
 
         if not needs_order and not needs_inventory:
             needs_order = True
@@ -88,4 +134,4 @@ class AsyncMultiAgentOrchestrator:
             coros["inventory_agent"] = self._inventory_agent.run(task)
 
         results = await asyncio.gather(*coros.values())
-        return dict(zip(coros.keys(), results))
+        return dict(zip(coros.keys(), results, strict=True))
