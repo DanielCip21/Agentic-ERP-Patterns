@@ -1,12 +1,11 @@
 """Unit tests for finance_tools, vendor_tools, and analytics_tools — no API calls required."""
 
-import pytest
-from agentic_erp.tools import finance_tools, vendor_tools, analytics_tools
-
+from agentic_erp.tools import analytics_tools, finance_tools, vendor_tools
 
 # ---------------------------------------------------------------------------
 # finance_tools: fraud detection
 # ---------------------------------------------------------------------------
+
 
 class TestScanTransactions:
     def test_returns_transactions_for_known_account(self):
@@ -53,6 +52,7 @@ class TestGetAccountRiskProfile:
 # finance_tools: crypto payments
 # ---------------------------------------------------------------------------
 
+
 class TestCryptoPayments:
     def test_initiate_payment_usdt(self):
         p = finance_tools.initiate_crypto_payment("VND-001", 1000.0, "USDT")
@@ -89,6 +89,7 @@ class TestCryptoPayments:
 # finance_tools: compliance
 # ---------------------------------------------------------------------------
 
+
 class TestComplianceTools:
     def test_get_jurisdiction_rules_known(self):
         rules = finance_tools.get_jurisdiction_rules("SG")
@@ -119,6 +120,7 @@ class TestComplianceTools:
 # ---------------------------------------------------------------------------
 # finance_tools: cash flow
 # ---------------------------------------------------------------------------
+
 
 class TestCashFlowTools:
     def test_get_all_balances(self):
@@ -153,6 +155,7 @@ class TestCashFlowTools:
 # ---------------------------------------------------------------------------
 # vendor_tools
 # ---------------------------------------------------------------------------
+
 
 class TestVendorTools:
     def test_get_vendor_profile_found(self):
@@ -196,6 +199,7 @@ class TestVendorTools:
 # ---------------------------------------------------------------------------
 # analytics_tools
 # ---------------------------------------------------------------------------
+
 
 class TestAnalyticsTools:
     def test_get_player_cohort_found(self):

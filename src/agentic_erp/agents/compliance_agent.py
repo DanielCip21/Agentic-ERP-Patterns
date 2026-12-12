@@ -14,7 +14,10 @@ _TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "country_code": {"type": "string", "description": "ISO 3166-1 alpha-2 country code (e.g. US, EU, SG, JP, AU)"},
+                "country_code": {
+                    "type": "string",
+                    "description": "ISO 3166-1 alpha-2 country code (e.g. US, EU, SG, JP, AU)",
+                },
             },
             "required": ["country_code"],
         },
@@ -26,7 +29,10 @@ _TOOLS = [
             "type": "object",
             "properties": {
                 "tx_id": {"type": "string", "description": "Transaction ID to check"},
-                "jurisdiction": {"type": "string", "description": "Country code for compliance rules"},
+                "jurisdiction": {
+                    "type": "string",
+                    "description": "Country code for compliance rules",
+                },
             },
             "required": ["tx_id", "jurisdiction"],
         },
@@ -37,7 +43,10 @@ _TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "period": {"type": "string", "description": "Reporting period (e.g. '2026-Q2', '2026-06')"},
+                "period": {
+                    "type": "string",
+                    "description": "Reporting period (e.g. '2026-Q2', '2026-06')",
+                },
                 "jurisdictions": {
                     "type": "array",
                     "items": {"type": "string"},

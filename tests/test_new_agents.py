@@ -1,12 +1,13 @@
 """Integration-style tests for new agents — Anthropic client is mocked."""
 
 from unittest.mock import MagicMock
-from agentic_erp.agents.fraud_detection_agent import FraudDetectionAgent
-from agentic_erp.agents.crypto_payment_agent import CryptoPaymentAgent
-from agentic_erp.agents.compliance_agent import ComplianceAgent
+
 from agentic_erp.agents.cashflow_forecast_agent import CashFlowForecastAgent
-from agentic_erp.agents.vendor_risk_agent import VendorRiskAgent
+from agentic_erp.agents.compliance_agent import ComplianceAgent
+from agentic_erp.agents.crypto_payment_agent import CryptoPaymentAgent
+from agentic_erp.agents.fraud_detection_agent import FraudDetectionAgent
 from agentic_erp.agents.game_analytics_agent import GameRevenueAnalyticsAgent
+from agentic_erp.agents.vendor_risk_agent import VendorRiskAgent
 
 
 def _text_response(text: str):
@@ -44,6 +45,7 @@ def _tool_then_text(tool_name: str, tool_inputs: dict, final_text: str):
 # ---------------------------------------------------------------------------
 # FraudDetectionAgent
 # ---------------------------------------------------------------------------
+
 
 class TestFraudDetectionAgent:
     def test_direct_response(self):
@@ -96,6 +98,7 @@ class TestFraudDetectionAgent:
 # CryptoPaymentAgent
 # ---------------------------------------------------------------------------
 
+
 class TestCryptoPaymentAgent:
     def test_initiate_payment_tool_call(self):
         client = MagicMock()
@@ -129,6 +132,7 @@ class TestCryptoPaymentAgent:
 # ---------------------------------------------------------------------------
 # ComplianceAgent
 # ---------------------------------------------------------------------------
+
 
 class TestComplianceAgent:
     def test_jurisdiction_rules_tool_call(self):
@@ -175,12 +179,11 @@ class TestComplianceAgent:
 # CashFlowForecastAgent
 # ---------------------------------------------------------------------------
 
+
 class TestCashFlowForecastAgent:
     def test_get_balances_tool_call(self):
         client = MagicMock()
-        tool_resp, text_resp = _tool_then_text(
-            "get_account_balances", {}, "USD balance is $4.25M."
-        )
+        tool_resp, text_resp = _tool_then_text("get_account_balances", {}, "USD balance is $4.25M.")
         client.messages.create.side_effect = [tool_resp, text_resp]
         agent = CashFlowForecastAgent(client=client)
         result = agent.run("Show me all account balances.")
@@ -219,6 +222,7 @@ class TestCashFlowForecastAgent:
 # ---------------------------------------------------------------------------
 # VendorRiskAgent
 # ---------------------------------------------------------------------------
+
 
 class TestVendorRiskAgent:
     def test_vendor_profile_tool_call(self):
@@ -263,11 +267,14 @@ class TestVendorRiskAgent:
 # GameRevenueAnalyticsAgent
 # ---------------------------------------------------------------------------
 
+
 class TestGameRevenueAnalyticsAgent:
     def test_player_cohort_tool_call(self):
         client = MagicMock()
         tool_resp, text_resp = _tool_then_text(
-            "get_player_cohort", {"cohort_id": "C-2024Q1"}, "C-2024Q1 has STRONG health with $48 LTV."
+            "get_player_cohort",
+            {"cohort_id": "C-2024Q1"},
+            "C-2024Q1 has STRONG health with $48 LTV.",
         )
         client.messages.create.side_effect = [tool_resp, text_resp]
         agent = GameRevenueAnalyticsAgent(client=client)

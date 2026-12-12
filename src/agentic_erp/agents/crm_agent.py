@@ -87,7 +87,14 @@ _TOOLS = [
                 "opp_id": {"type": "string"},
                 "stage": {
                     "type": "string",
-                    "enum": ["discovery", "qualification", "proposal", "negotiation", "closed-won", "closed-lost"],
+                    "enum": [
+                        "discovery",
+                        "qualification",
+                        "proposal",
+                        "negotiation",
+                        "closed-won",
+                        "closed-lost",
+                    ],
                 },
             },
             "required": ["opp_id", "stage"],
@@ -99,7 +106,10 @@ _TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "entity_type": {"type": "string", "enum": ["contact", "account", "lead", "opportunity"]},
+                "entity_type": {
+                    "type": "string",
+                    "enum": ["contact", "account", "lead", "opportunity"],
+                },
                 "entity_id": {"type": "string"},
                 "activity_type": {"type": "string", "enum": ["call", "email", "meeting", "note"]},
                 "notes": {"type": "string"},

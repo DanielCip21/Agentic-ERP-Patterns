@@ -16,7 +16,11 @@ _TOOLS = [
             "properties": {
                 "vendor_id": {"type": "string", "description": "Target vendor ID"},
                 "amount_usd": {"type": "number", "description": "Payment amount in USD equivalent"},
-                "currency": {"type": "string", "description": "Crypto currency: USDT, ETH, or XRP", "enum": ["USDT", "ETH", "XRP"]},
+                "currency": {
+                    "type": "string",
+                    "description": "Crypto currency: USDT, ETH, or XRP",
+                    "enum": ["USDT", "ETH", "XRP"],
+                },
             },
             "required": ["vendor_id", "amount_usd", "currency"],
         },

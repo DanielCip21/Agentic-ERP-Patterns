@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from urllib.request import Request, urlopen
 from urllib.error import URLError
+from urllib.request import Request, urlopen
 
 
 class UptimeKumaConnector:
@@ -33,7 +33,9 @@ class UptimeKumaConnector:
         """Fetch a public status page summary."""
         return self._get(f"/api/status-page/{slug}")
 
-    def push_heartbeat(self, push_token: str, status: str = "up", msg: str = "OK", ping: int = 0) -> dict:
+    def push_heartbeat(
+        self, push_token: str, status: str = "up", msg: str = "OK", ping: int = 0
+    ) -> dict:
         """Send a heartbeat to a push-type monitor."""
         url = f"{self.base_url}/api/push/{push_token}?status={status}&msg={msg}&ping={ping}"
         req = Request(url)

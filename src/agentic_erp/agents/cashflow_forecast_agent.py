@@ -14,7 +14,10 @@ _TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "currency": {"type": "string", "description": "Optional: filter to a specific currency (USD, EUR, SGD, JPY)"},
+                "currency": {
+                    "type": "string",
+                    "description": "Optional: filter to a specific currency (USD, EUR, SGD, JPY)",
+                },
             },
             "required": [],
         },
@@ -41,8 +44,16 @@ _TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "horizon_days": {"type": "integer", "description": "Forecast horizon in days (e.g. 90, 180)", "default": 90},
-                "scenario": {"type": "string", "description": "Economic scenario: optimistic, base, or pessimistic", "enum": ["optimistic", "base", "pessimistic"]},
+                "horizon_days": {
+                    "type": "integer",
+                    "description": "Forecast horizon in days (e.g. 90, 180)",
+                    "default": 90,
+                },
+                "scenario": {
+                    "type": "string",
+                    "description": "Economic scenario: optimistic, base, or pessimistic",
+                    "enum": ["optimistic", "base", "pessimistic"],
+                },
             },
             "required": [],
         },

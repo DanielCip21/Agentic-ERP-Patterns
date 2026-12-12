@@ -14,8 +14,15 @@ _TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "account_id": {"type": "string", "description": "The account to scan (e.g. ACC-01)"},
-                "window_hours": {"type": "integer", "description": "Look-back window in hours", "default": 24},
+                "account_id": {
+                    "type": "string",
+                    "description": "The account to scan (e.g. ACC-01)",
+                },
+                "window_hours": {
+                    "type": "integer",
+                    "description": "Look-back window in hours",
+                    "default": 24,
+                },
             },
             "required": ["account_id"],
         },

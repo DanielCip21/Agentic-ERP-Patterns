@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, cast
 
 import anthropic
+from anthropic.types import MessageParam, ToolParam
 
 
 class AsyncBaseERPAgent:
@@ -38,8 +39,8 @@ class AsyncBaseERPAgent:
                 model=self.model,
                 max_tokens=4096,
                 system=self.system_prompt,
-                tools=self.tools,
-                messages=messages,
+                tools=cast(list[ToolParam], self.tools),
+                messages=cast(list[MessageParam], messages),
             )
 
             messages.append({"role": "assistant", "content": response.content})

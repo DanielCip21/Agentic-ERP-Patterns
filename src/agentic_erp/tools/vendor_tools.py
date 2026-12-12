@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 import uuid
-import random
 from datetime import datetime
 from typing import Any
-
 
 _VENDORS: dict[str, dict] = {
     "VND-001": {
@@ -48,10 +46,38 @@ _VENDORS: dict[str, dict] = {
 }
 
 _CONTRACTS: dict[str, dict] = {
-    "CNT-101": {"contract_id": "CNT-101", "vendor_id": "VND-001", "value_usd": 850_000, "sla_threshold_pct": 90, "auto_pay_on_sla_met": True, "status": "active"},
-    "CNT-102": {"contract_id": "CNT-102", "vendor_id": "VND-002", "value_usd": 1_200_000, "sla_threshold_pct": 85, "auto_pay_on_sla_met": False, "status": "active"},
-    "CNT-103": {"contract_id": "CNT-103", "vendor_id": "VND-002", "value_usd": 900_000, "sla_threshold_pct": 85, "auto_pay_on_sla_met": True, "status": "active"},
-    "CNT-104": {"contract_id": "CNT-104", "vendor_id": "VND-003", "value_usd": 560_000, "sla_threshold_pct": 88, "auto_pay_on_sla_met": True, "status": "active"},
+    "CNT-101": {
+        "contract_id": "CNT-101",
+        "vendor_id": "VND-001",
+        "value_usd": 850_000,
+        "sla_threshold_pct": 90,
+        "auto_pay_on_sla_met": True,
+        "status": "active",
+    },
+    "CNT-102": {
+        "contract_id": "CNT-102",
+        "vendor_id": "VND-002",
+        "value_usd": 1_200_000,
+        "sla_threshold_pct": 85,
+        "auto_pay_on_sla_met": False,
+        "status": "active",
+    },
+    "CNT-103": {
+        "contract_id": "CNT-103",
+        "vendor_id": "VND-002",
+        "value_usd": 900_000,
+        "sla_threshold_pct": 85,
+        "auto_pay_on_sla_met": True,
+        "status": "active",
+    },
+    "CNT-104": {
+        "contract_id": "CNT-104",
+        "vendor_id": "VND-003",
+        "value_usd": 560_000,
+        "sla_threshold_pct": 88,
+        "auto_pay_on_sla_met": True,
+        "status": "active",
+    },
 }
 
 _SMART_CONTRACT_PAYMENTS: list[dict] = []

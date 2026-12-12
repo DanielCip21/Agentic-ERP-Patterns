@@ -6,14 +6,15 @@ Skipped automatically when D365_ENVIRONMENT_URL is not set.
 from __future__ import annotations
 
 import os
+
 import pytest
+
+from agentic_erp.connectors.d365 import D365Connector
 
 pytestmark = pytest.mark.skipif(
     not os.getenv("D365_ENVIRONMENT_URL"),
     reason="D365 secrets not configured",
 )
-
-from agentic_erp.connectors.d365 import D365Connector
 
 
 @pytest.fixture(scope="module")

@@ -37,7 +37,10 @@ _TOOLS = [
             "type": "object",
             "properties": {
                 "vendor_id": {"type": "string"},
-                "contract_id": {"type": "string", "description": "Contract governing the SLA and payment"},
+                "contract_id": {
+                    "type": "string",
+                    "description": "Contract governing the SLA and payment",
+                },
                 "amount_usd": {"type": "number", "description": "Payment amount in USD"},
             },
             "required": ["vendor_id", "contract_id", "amount_usd"],

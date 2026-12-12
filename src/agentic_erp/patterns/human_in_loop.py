@@ -7,9 +7,10 @@ before executing any tool that exceeds a configurable value threshold.
 from __future__ import annotations
 
 import json
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any, cast
 
-import anthropic
+from anthropic.types import MessageParam, ToolParam
 
 from agentic_erp.agents.order_agent import OrderProcessingAgent
 
@@ -44,8 +45,8 @@ class HumanInLoopAgent(OrderProcessingAgent):
                 model=self.model,
                 max_tokens=4096,
                 system=self.system_prompt,
-                tools=self.tools,
-                messages=messages,
+                tools=cast(list[ToolParam], self.tools),
+                messages=cast(list[MessageParam], messages),
             )
 
             messages.append({"role": "assistant", "content": response.content})
@@ -70,7 +71,9 @@ class HumanInLoopAgent(OrderProcessingAgent):
                                 {
                                     "type": "tool_result",
                                     "tool_use_id": block.id,
-                                    "content": json.dumps({"error": "Action rejected by human reviewer."}),
+                                    "content": json.dumps(
+                                        {"error": "Action rejected by human reviewer."}
+                                    ),
                                 }
                             )
                             continue
