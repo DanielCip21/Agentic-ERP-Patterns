@@ -1,105 +1,97 @@
-# Agentic ERP+CRM Platform
+# Agentic-ERP-Patterns
 
-Enterprise Agentic AI architecture for **ERP + CRM** — built with the Anthropic Claude SDK and powered by a fully self-hosted open-source stack.
+**Enterprise agentic AI architecture patterns for Microsoft Dynamics 365, Power Platform, Azure AI, Copilot Studio, Dataverse, and ERP automation.**
+
+Maintained by **Dynavyx Technologies LLC** — an enterprise Microsoft consulting practice led by a Microsoft Certified Agentic AI Business Solutions Architect Expert (AB-100). Everything here is original, generalized material: no client names, no client-derived content, no credentials. Patterns describe *how to build*, drawn from repeatable architecture practice — they are not case studies of any specific engagement.
+
+The rule that runs through every pattern: **agents prepare, people approve.** No agent promotes to production, posts financial data, or replays a message on its own authority. Every state-changing action passes a human approval gate.
 
 ---
 
-## Architecture Overview
+## Dynavyx Solutions Library
+
+The delivery library behind Dynavyx Technologies' consulting practice — reusable solution patterns, starter artifacts, and assessment instruments for agentic AI in Microsoft Dynamics 365 / Power Platform / Azure estates:
+
+**[→ Browse the Solutions Library](solutions-library/README.md)**
+
+**Eight named patterns**, each with its own diagram:
+
+| Pattern | What it covers |
+|---|---|
+| Foundry Agent Mesh | Multi-agent orchestration in Microsoft Foundry, with visual catalog and approval gates |
+| Operations Agent | The Copilot Studio front door for ERP operations in Teams |
+| Reliable ERP Integration | Logic Apps Standard parent/child workflows with retry, dead-letter, and idempotency |
+| Estate Triage | Keep / Refactor / Rebuild / Retire analysis for an existing integration estate |
+| Quote-to-Billing | Salesforce quote to Dynamics 365 Finance billing, end to end |
+| Document-to-Posting | Documents to governed ERP postings |
+| Contact Center AI Agent | AI-assisted contact center work on Dynamics 365 |
+| Field Inspection & Sealed Evidence | Field inspection with integrity-sealed evidence records |
+
+**Starter artifacts** — Logic Apps workflow skeletons (parent + child, with retry/dead-letter/idempotency), agent prompt templates, an agent registry template, an ROI worksheet, and a living estate map template.
+
+**Instruments** — a 24-question ERP AI-Readiness Assessment and a public Agent Governance Pack.
+
+### The model every pattern follows
+
+Two doors, one rule.
+
+- **Front door — Copilot.** People meet the system through conversation: Microsoft 365 Copilot and Copilot Studio agents in Teams for the business, GitHub Copilot at the keyboard for the builders.
+- **Back door — Microsoft Foundry.** Agents are built, evaluated, traced, and governed in Foundry. The business never sees it; the delivery team lives in it.
+- **Between the doors — MCP and APIs.** MCP servers are the common tool plug; REST/OData and managed connectors do the system-to-system talking; Azure Service Bus runs underneath as the asynchronous backbone.
+
+---
+
+## Built on the Microsoft agent stack
+
+The patterns and designs in this repository target the current Microsoft agent platform:
+
+- **Microsoft Foundry** — the agent platform: build, evaluation, and tracing
+- **Microsoft Agent Framework** — multi-agent orchestration
+- **Microsoft 365 Agents SDK & Copilot Studio** — the Teams and Microsoft 365 front door
+- **Agent 365** — agent identity, registry, and governance lifecycle
+- **Work IQ** — Microsoft's work-context intelligence layer (people, meetings, messages, documents, and Business Applications context) that Dynavyx agent designs draw context from
+
+These are the design targets of the published patterns. Dynavyx Technologies is registered in the Microsoft AI Partner Program.
+
+---
+
+## Reference implementation
+
+Alongside the pattern library, this repository carries a Python reference implementation of an ERP+CRM agent platform (`src/`, `tests/`): a master orchestrator routing natural-language tasks to specialized ERP and CRM agents, with human-in-the-loop approval patterns and connectors for Dynamics 365 / Dataverse and workflow automation.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
 │                    Master ERP+CRM Orchestrator                  │
-│                  (Claude AI — claude-haiku-4-5)                 │
 ├──────────────────────┬──────────────────────────────────────────┤
 │     ERP Agents       │           CRM Agents                     │
-│  ┌───────────────┐   │   ┌──────────────────────────────────┐   │
-│  │ Order Agent   │   │   │        CRM Agent                 │   │
-│  │ Inventory     │   │   │  Leads · Contacts · Accounts     │   │
-│  │ Finance       │   │   │  Opportunities · Pipeline        │   │
-│  │ Compliance    │   │   └──────────────────────────────────┘   │
-│  │ Fraud Detect  │   │                                          │
-│  └───────────────┘   │                                          │
+│  Order · Inventory   │  Leads · Contacts · Accounts             │
+│  Finance · Compliance│  Opportunities · Pipeline                │
+│  Fraud · Vendor Risk │                                          │
 ├──────────────────────┴──────────────────────────────────────────┤
 │                  Infrastructure Connectors                      │
-│  n8n Automation · Uptime Kuma · Coolify · D365 / Dataverse     │
+│  Workflow automation · Health monitoring · D365 / Dataverse     │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
----
+**Agent set** — order processing, inventory, finance (cash-flow forecasting), compliance, fraud detection, vendor risk, and a CRM agent covering leads, contacts, accounts, opportunities, and pipeline.
 
-## Integrated Open-Source Stack
+**Orchestration patterns** — master ERP+CRM orchestration, multi-agent execution, human-in-the-loop approval gates for high-value actions, asynchronous parallel execution, and Microsoft Teams adaptive-card approvals.
 
-| Tool | Role | Repo |
-|------|------|------|
-| **n8n** | Workflow automation engine | [n8n-io/n8n](https://github.com/n8n-io/n8n) |
-| **Coolify** | Self-hosted deployment platform | [coollabsio/coolify](https://github.com/coollabsio/coolify) |
-| **Uptime Kuma** | Health monitoring & alerting | [louislam/uptime-kuma](https://github.com/louislam/uptime-kuma) |
-| **ProxmoxVE Scripts** | VM/container infrastructure | [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE) |
-| **Homelab IaC** | GitOps infrastructure patterns | [khedoan/homelab](https://github.com/khedoan/homelab) |
-| **Awesome Tunneling** | Secure public access (no VPN) | [anderspitman/awesome-tunneling](https://github.com/anderspitman/awesome-tunneling) |
-| **Awesome Selfhosted** | Self-hosted software catalog | [awesome-selfhosted](https://github.com/awesome-selfhosted/awesome-selfhosted) |
-
----
-
-## What's Inside
-
-### ERP Agents
-
-| Agent | File | Description |
-|-------|------|-------------|
-| Order Processing | `agents/order_agent.py` | Order lifecycle: retrieve, verify inventory, update status |
-| Inventory | `agents/inventory_agent.py` | Stock monitoring, auto purchase orders |
-| Finance | `agents/cashflow_forecast_agent.py` | Cash flow forecasting |
-| Compliance | `agents/compliance_agent.py` | Regulatory compliance checks |
-| Fraud Detection | `agents/fraud_detection_agent.py` | Transaction anomaly detection |
-| Vendor Risk | `agents/vendor_risk_agent.py` | Supplier risk scoring |
-
-### CRM Agents
-
-| Agent | File | Description |
-|-------|------|-------------|
-| CRM | `agents/crm_agent.py` | Leads, contacts, accounts, opportunities, pipeline |
-
-### Infrastructure Connectors
-
-| Connector | File | Description |
-|-----------|------|-------------|
-| n8n | `connectors/n8n.py` | Trigger and monitor automation workflows |
-| Uptime Kuma | `connectors/uptime_kuma.py` | Health checks across all services |
-| Coolify | `connectors/coolify.py` | Deploy and manage services |
-| D365 | `connectors/d365.py` | Microsoft Dynamics 365 / Dataverse |
-
-### Orchestration Patterns
-
-| Pattern | File | Description |
-|---------|------|-------------|
-| **Master ERP+CRM** | `patterns/master_orchestrator.py` | Unified ERP+CRM orchestrator — routes tasks to all agents |
-| Multi-agent | `patterns/multi_agent.py` | ERP-only orchestrator |
-| Human-in-the-loop | `patterns/human_in_loop.py` | Approval gates for high-value actions |
-| Async orchestrator | `patterns/async_orchestrator.py` | Parallel async agent execution |
-| Teams approval | `patterns/teams_approval.py` | Microsoft Teams adaptive card approvals |
-
----
-
-## Quick Start
+### Quick start
 
 ```bash
 # 1. Install
 pip install -e ".[dev]"
 
-# 2. Set your API key
+# 2. Configure your environment
 cp .env.example .env
-# edit .env → ANTHROPIC_API_KEY=sk-...
+# edit .env with your own keys
 
 # 3. Run tests
 pytest
 ```
 
----
-
-## Usage Examples
-
-### Master ERP+CRM Orchestrator
+### Usage
 
 ```python
 from agentic_erp.patterns.master_orchestrator import MasterERPCRMOrchestrator
@@ -118,137 +110,11 @@ print(results["inventory_agent"])
 daily = orch.run_daily_reconciliation()
 ```
 
-### CRM Agent
+### Connecting to real systems
+
+The Dynamics 365 / Dataverse connector (`src/` connectors) is written against the Dataverse Web API — replace the stubs with live calls under your own tenant credentials:
 
 ```python
-from agentic_erp.agents.crm_agent import CRMAgent
-
-agent = CRMAgent()
-
-# Lead qualification
-print(agent.run("List all unassigned leads, qualify them, and assign the best ones to sales1@erp.io"))
-
-# Pipeline summary
-print(agent.run("Give me the current sales pipeline summary with weighted forecast."))
-
-# At-risk account management
-print(agent.run("Find all at-risk accounts and log a follow-up call for each."))
-```
-
-### Trigger n8n Workflows
-
-```python
-from agentic_erp.patterns.master_orchestrator import MasterERPCRMOrchestrator
-
-orch = MasterERPCRMOrchestrator(
-    n8n_url="http://localhost:5678",
-    n8n_api_key="your-n8n-api-key",
-)
-
-# Trigger the order-to-cash pipeline
-orch.trigger_workflow("erp_order_pipeline", {
-    "order_id": "ORD-003",
-    "customer_id": "ACC-001",
-    "sku": "SKU-A",
-    "account_id": "ACC-001",
-})
-
-# Trigger CRM lead nurturing
-orch.trigger_workflow("crm_lead_nurturing", {
-    "lead_id": "LEAD-002",
-    "company_size": 250,
-    "source": "web",
-})
-```
-
-### Infrastructure Health Check
-
-```python
-from agentic_erp.connectors.uptime_kuma import UptimeKumaConnector
-from agentic_erp.connectors.coolify import CoolifyConnector
-
-kuma = UptimeKumaConnector("http://localhost:3001")
-print(kuma.get_all_monitor_status())
-
-coolify = CoolifyConnector("http://localhost:8000", api_token="...")
-print(coolify.get_stack_health())
-```
-
----
-
-## Self-Hosted Deployment
-
-### 1. Deploy the Full Stack with Docker Compose
-
-```bash
-cp .env.example .env
-# Fill in: ANTHROPIC_API_KEY, POSTGRES_PASSWORD, N8N_PASSWORD,
-#          N8N_ENCRYPTION_KEY, N8N_API_KEY
-
-docker compose -f deploy/docker-compose.yml up -d
-```
-
-Services launched:
-- `http://localhost:8080` — ERP+CRM API
-- `http://localhost:5678` — n8n workflow automation
-- `http://localhost:3001` — Uptime Kuma monitoring
-
-### 2. Deploy to Proxmox VE
-
-Use the community helper scripts to provision a Debian LXC container, then run Docker Compose inside it:
-
-```bash
-# On your Proxmox shell:
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/docker.sh)"
-```
-
-### 3. Manage with Coolify
-
-Import `deploy/coolify/project.yml` into your Coolify dashboard for a full GUI-managed deployment with auto-deploys on git push.
-
-### 4. Import n8n Workflows
-
-In n8n UI: **Workflows → Import from file**
-- `deploy/n8n/workflows/erp_order_pipeline.json` — Order-to-cash automation
-- `deploy/n8n/workflows/crm_lead_nurturing.json` — Lead scoring and assignment
-
-### 5. Configure Uptime Kuma
-
-In Uptime Kuma UI: import monitors from `deploy/uptime-kuma/monitors.json` to track all service health and get alerts.
-
-### 6. Secure Public Access (No VPN)
-
-Configure a zero-trust tunnel to expose services without opening firewall ports:
-
-```bash
-# Cloudflare Tunnel (recommended)
-cloudflared tunnel login
-cloudflared tunnel create erp-crm
-cloudflared tunnel run --config deploy/tunnel/config.yml
-```
-
-Or use any alternative from `deploy/tunnel/config.yml` (frp, SirTunnel, etc.)
-
----
-
-## n8n Workflow Triggers
-
-| Workflow Key | Webhook Path | Description |
-|---|---|---|
-| `erp_order_pipeline` | `/webhook/erp/order-pipeline` | Order-to-cash: validate → check stock → process → update CRM |
-| `crm_lead_nurturing` | `/webhook/crm/lead-nurturing` | Score lead → qualify → assign or nurture |
-| `inventory_alert` | `/webhook/erp/inventory-alert` | Low-stock alert → create purchase order |
-| `customer_health_check` | `/webhook/crm/health-check` | Account health scan → flag at-risk |
-| `invoice_approval` | `/webhook/erp/invoice-approval` | Invoice → human approval gate → post |
-
----
-
-## Connecting to Real Systems
-
-### Microsoft Dynamics 365 / Dataverse
-
-```python
-# Replace stubs in tools/erp_tools.py with real Dataverse API calls
 import requests, os
 
 def get_order(order_id: str) -> dict:
@@ -257,18 +123,19 @@ def get_order(order_id: str) -> dict:
     return r.json()
 ```
 
-### n8n (live instance)
+### Self-hosted deployment
 
-```python
-from agentic_erp.connectors.n8n import N8NConnector
+Deployment assets live under `deploy/`: a Docker Compose stack (ERP+CRM API, n8n workflow automation, Uptime Kuma monitoring), a Coolify project definition for GUI-managed deployment, Proxmox VE provisioning notes, importable n8n workflows, Uptime Kuma monitor definitions, and zero-trust tunnel configuration for secure public access without opening firewall ports.
 
-n8n = N8NConnector(base_url="https://n8n.yourdomain.com", api_key="your-key")
-print(n8n.list_workflows())
-```
+| Workflow key | Webhook path | Description |
+|---|---|---|
+| `erp_order_pipeline` | `/webhook/erp/order-pipeline` | Order-to-cash: validate → check stock → process → update CRM |
+| `crm_lead_nurturing` | `/webhook/crm/lead-nurturing` | Score lead → qualify → assign or nurture |
+| `inventory_alert` | `/webhook/erp/inventory-alert` | Low-stock alert → create purchase order |
+| `customer_health_check` | `/webhook/crm/health-check` | Account health scan → flag at-risk |
+| `invoice_approval` | `/webhook/erp/invoice-approval` | Invoice → human approval gate → post |
 
----
-
-## Requirements
+### Requirements
 
 - Python 3.11+
 - `anthropic >= 0.40.0`
@@ -276,20 +143,10 @@ print(n8n.list_workflows())
 - `python-dotenv >= 1.0.0`
 - Docker + Docker Compose (for deployment)
 
-
 ---
 
-## Dynavyx Solutions Library
+## Copyright
 
-Reusable solution patterns, starter artifacts, and assessment instruments for
-agentic AI in Microsoft Dynamics 365 / Power Platform / Azure estates — the
-delivery library behind Dynavyx Technologies' consulting practice:
+© 2026 Dynavyx Technologies LLC. All rights reserved.
 
-**[→ Browse the Solutions Library](solutions-library/README.md)**
-
-Eight named patterns (Foundry agent orchestration, Copilot Studio agents,
-Logic Apps / Service Bus integration, Dataverse & Dual-Write data patterns,
-governance), liftable starters (Logic Apps workflow skeletons, agent prompt
-templates, an agent registry, an ROI worksheet, a living estate map), an
-ERP AI-readiness assessment, and a public agent-governance pack — all original,
-generalized material with diagrams throughout.
+The Solutions Library — patterns, documents, diagrams, and starter artifacts — is proprietary Dynavyx Technologies material, published here for review and evaluation. Code in this repository is provided under the terms of the [LICENSE](LICENSE) file.
