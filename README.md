@@ -275,3 +275,21 @@ print(n8n.list_workflows())
 - `pydantic >= 2.0.0`
 - `python-dotenv >= 1.0.0`
 - Docker + Docker Compose (for deployment)
+
+
+---
+
+## Dynavyx Solutions Library
+
+Reusable solution patterns, starter artifacts, and assessment instruments for
+agentic AI in Microsoft Dynamics 365 / Power Platform / Azure estates — the
+delivery library behind Dynavyx Technologies' consulting practice:
+
+**[→ Browse the Solutions Library](solutions-library/README.md)**
+
+Eight named patterns (Foundry agent orchestration, Copilot Studio agents,
+Logic Apps / Service Bus integration, Dataverse & Dual-Write data patterns,
+governance), liftable starters (Logic Apps workflow skeletons, agent prompt
+templates, an agent registry, an ROI worksheet, a living estate map), an
+ERP AI-readiness assessment, and a public agent-governance pack — all original,
+generalized material with diagrams throughout.
