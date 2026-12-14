@@ -111,4 +111,4 @@ All configuration is via environment variables (see `.env.example`).
 
 ## License
 
-MIT
+© 2026 Dynavyx Technologies LLC. All rights reserved. Published for viewing and evaluation only — see the repository LICENSE file.
